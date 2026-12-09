@@ -154,7 +154,7 @@ function renderPets() {
   });
   document.querySelector("#pets-table").innerHTML = filtered.map((pet) => {
     const state = getPetState(pet);
-    return `<tr><td><div class="pet-cell">${petAvatar(pet)}<span><strong>${escapeHtml(pet.name)}</strong><small>${escapeHtml(pet.breed || "Mestizo")} · ${pet.age} meses</small></span></div></td><td>${escapeHtml(pet.species)}</td><td>${escapeHtml(pet.owner)}<br><small>${escapeHtml(pet.phone)}</small></td><td><span class="status-pill ${state}">${stateLabel(state)}</span></td><td><div class="row-actions"><button class="small-action" data-vaccinate="${pet.id}">＋ Vacuna</button><button class="small-action remove" data-remove="${pet.id}" aria-label="Dar de baja a ${escapeHtml(pet.name)}">Dar de baja</button></div></td></tr>`;
+    return `<tr><td><div class="pet-cell">${petAvatar(pet)}<span><strong>${escapeHtml(pet.name)}</strong><small>${escapeHtml(pet.breed || "Mestizo")} · ${pet.age} meses</small></span></div></td><td>${escapeHtml(pet.species)}</td><td>${escapeHtml(pet.owner)}<br><small>${escapeHtml(pet.phone)}</small></td><td><span class="status-pill ${state}">${stateLabel(state)}</span></td><td><div class="row-actions"><button class="small-action" data-carnet="${pet.id}">↓ Carnet PDF</button><button class="small-action" data-vaccinate="${pet.id}">＋ Vacuna</button><button class="small-action remove" data-remove="${pet.id}" aria-label="Dar de baja a ${escapeHtml(pet.name)}">Dar de baja</button></div></td></tr>`;
   }).join("");
   document.querySelector("#pets-empty").hidden = filtered.length !== 0;
 }
@@ -238,6 +238,83 @@ function downloadReport() {
   link.download = "reporte_vacunacion_cas.txt";
   link.click();
   URL.revokeObjectURL(link.href);
+}
+function exportVaccineCard(petId) {
+  const pet = pets.find((item) => String(item.id) === String(petId));
+  if (!pet) {
+    showToast("No encontramos la ficha de esta mascota.");
+    return;
+  }
+  const vaccineRows = SPECIES[pet.species].vaccines.flatMap((vaccine) => {
+    const doses = pet.doses.filter((dose) => dose.vaccine === vaccine).sort((a, b) => a.date.localeCompare(b.date));
+    const state = getVaccineState(pet, vaccine);
+    if (!doses.length) {
+      return [`<tr><td>${escapeHtml(VACCINES[vaccine].label)}</td><td>—</td><td>—</td><td><span class="status pending">Pendiente</span></td></tr>`];
+    }
+    return doses.map((dose, index) => {
+      const latest = index === doses.length - 1;
+      const followUp = latest
+        ? `${stateLabel(state.state)}${state.next ? ` · próxima: ${formatDate(state.next)}` : ""}`
+        : "Aplicada";
+      return `<tr><td>${index === 0 ? escapeHtml(VACCINES[vaccine].label) : `${escapeHtml(VACCINES[vaccine].label)} · dosis ${index + 1}`}</td><td>${formatDate(dose.date)}</td><td>${escapeHtml(dose.batch || "—")}</td><td><span class="status ${latest ? state.state : "ok"}">${escapeHtml(followUp)}</span></td></tr>`;
+    });
+  }).join("");
+  const logoUrl = escapeHtml(new URL("assets/cas-logo.png", window.location.href).href);
+  const ageYears = Math.floor(pet.age / 12);
+  const ageMonths = pet.age % 12;
+  const age = ageYears ? `${ageYears} año${ageYears === 1 ? "" : "s"}${ageMonths ? ` y ${ageMonths} meses` : ""}` : `${pet.age} meses`;
+  const weight = new Intl.NumberFormat("es-PE", { maximumFractionDigits: 2 }).format(pet.weight);
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) {
+    showToast("El navegador bloqueó el carnet. Permite ventanas emergentes y vuelve a intentarlo.");
+    return;
+  }
+  printWindow.document.write(`<!doctype html>
+    <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Carnet de vacunación - ${escapeHtml(pet.name)}</title>
+    <style>
+      @page { size: A4; margin: 15mm; }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: #30362e; font: 12px/1.5 Arial, sans-serif; }
+      .card { max-width: 780px; margin: auto; }
+      header { display: flex; align-items: center; gap: 16px; padding-bottom: 16px; border-bottom: 2px solid #789272; }
+      header img { width: 68px; height: 68px; object-fit: contain; }
+      header h1 { margin: 0; color: #587354; font: 25px Georgia, serif; }
+      header p, .generated { margin: 4px 0 0; color: #777b70; }
+      .generated { margin-left: auto; text-align: right; font-size: 10px; }
+      .pet-heading { margin: 22px 0 12px; }
+      .pet-heading h2 { margin: 0; font: 29px Georgia, serif; }
+      .pet-heading p { margin: 4px 0 0; color: #777b70; }
+      .details { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+      .detail { padding: 10px 12px; border-radius: 8px; background: #f6f3eb; }
+      .detail small { display: block; margin-bottom: 3px; color: #777b70; font-size: 9px; text-transform: uppercase; }
+      .detail strong { overflow-wrap: anywhere; }
+      h3 { margin: 0 0 9px; font: 19px Georgia, serif; }
+      table { width: 100%; border-collapse: collapse; }
+      th { padding: 9px 8px; background: #eef1e8; color: #587354; text-align: left; font-size: 9px; text-transform: uppercase; }
+      td { padding: 9px 8px; border-bottom: 1px solid #eee9df; vertical-align: top; }
+      tr { break-inside: avoid; }
+      .status { display: inline-block; padding: 3px 7px; border-radius: 12px; background: #edf2e8; color: #587354; font-size: 9px; }
+      .status.due { background: #fbf0d7; color: #987331; }
+      .status.overdue { background: #f9e6df; color: #b75540; }
+      .status.pending { background: #efedf4; color: #75668e; }
+      footer { margin-top: 22px; padding-top: 10px; border-top: 1px solid #eee9df; color: #777b70; font-size: 9px; }
+      @media print { body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+    </style></head><body><main class="card">
+    <header><img src="${logoUrl}" alt="Logo Veterinaria CAS"><div><h1>Carnet de vacunación</h1><p>Veterinaria CAS · Chupaca</p></div><p class="generated">Emitido el<br><strong>${new Date().toLocaleDateString("es-PE")}</strong></p></header>
+    <section class="pet-heading"><h2>${escapeHtml(SPECIES[pet.species].emoji)} ${escapeHtml(pet.name)}</h2><p>${escapeHtml(pet.species)} · ${escapeHtml(pet.breed || "Mestizo")}</p></section>
+    <section class="details">
+      <div class="detail"><small>Edad</small><strong>${escapeHtml(age)}</strong></div>
+      <div class="detail"><small>Peso</small><strong>${escapeHtml(weight)} kg</strong></div>
+      <div class="detail"><small>Responsable</small><strong>${escapeHtml(pet.owner)}</strong></div>
+      <div class="detail"><small>DNI</small><strong>${escapeHtml(pet.dni)}</strong></div>
+      <div class="detail"><small>Teléfono</small><strong>${escapeHtml(pet.phone)}</strong></div>
+      <div class="detail"><small>Dirección</small><strong>${escapeHtml(pet.address || "—")}</strong></div>
+    </section>
+    <section><h3>Historial de vacunación</h3><table><thead><tr><th>Vacuna</th><th>Fecha aplicada</th><th>Lote</th><th>Seguimiento</th></tr></thead><tbody>${vaccineRows}</tbody></table></section>
+    <footer>Este carnet resume las dosis registradas en CAS Vet. Verifica las fechas y el esquema con el profesional veterinario.</footer>
+    </main><script>window.addEventListener("load", () => { window.focus(); window.print(); }); window.addEventListener("afterprint", () => window.close());</script></body></html>`);
+  printWindow.document.close();
 }
 
 document.querySelector("#year").textContent = new Date().getFullYear();
@@ -344,6 +421,11 @@ document.querySelector("#vaccine-form").addEventListener("submit", (event) => {
   showToast(`Vacuna registrada para ${pet.name}.`);
 });
 document.addEventListener("click", (event) => {
+  const cardButton = event.target.closest("[data-carnet]");
+  if (cardButton) {
+    exportVaccineCard(cardButton.dataset.carnet);
+    return;
+  }
   const vaccineButton = event.target.closest("[data-vaccinate]");
   if (vaccineButton) {
     openVaccineModal(Number(vaccineButton.dataset.vaccinate));
