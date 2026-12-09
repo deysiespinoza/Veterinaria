@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f3e9">
+  <meta name="description" content="Panel de registro y seguimiento de vacunación de Veterinaria CAS, Chupaca.">
+  <title>CAS Vet | Administración</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <section class="login-screen" id="login-screen" aria-labelledby="login-title">
+    <a class="login-brand" href="#" aria-label="Veterinaria CAS">
+      <img src="assets/cas-logo.png" alt="Logo de Veterinaria CAS">
+      <span><strong>Veterinaria CAS</strong><small>Administración · Chupaca</small></span>
+    </a>
+    <div class="login-card">
+      <img class="login-logo" src="assets/cas-logo.png" alt="">
+      <span class="section-kicker">PORTAL DE ADMINISTRACIÓN</span>
+      <h1 id="login-title">Bienvenida/o</h1>
+      <p>Ingresa para revisar la gestión diaria de la veterinaria.</p>
+      <form id="login-form">
+        <label for="login-username">Usuario</label>
+        <input id="login-username" name="username" autocomplete="username" required>
+        <label for="login-password">Contraseña</label>
+        <div class="password-field">
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" id="toggle-password" aria-label="Mostrar contraseña">Mostrar</button>
+        </div>
+        <p class="login-error" id="login-error" role="alert"></p>
+        <button class="button button-primary login-submit" type="submit">Ingresar <span>→</span></button>
+      </form>
+      <div class="login-hint"><span>Acceso de demostración</span><strong>Usuario: user · Contraseña: user</strong></div>
+    </div>
+    <p class="login-caption">Control de pacientes y vacunación · Veterinaria CAS</p>
+  </section>
+
+  <div class="app-shell" id="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="sidebar-brand" href="#" aria-label="CAS Vet, resumen">
+        <img src="assets/cas-logo.png" alt="Logo de Veterinaria CAS">
+        <span><strong>Veterinaria CAS</strong><small>ADMINISTRACIÓN</small></span>
+      </a>
+      <span class="sidebar-caption">GESTIÓN</span>
+      <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
+        <button class="nav-link active" data-view="inicio"><span class="nav-icon">▦</span>Resumen</button>
+        <button class="nav-link" data-view="mascotas"><span class="nav-icon">♧</span>Pacientes</button>
+        <button class="nav-link" data-view="alertas"><span class="nav-icon">◷</span>Vacunación <span id="nav-alert-count" class="nav-count">0</span></button>
+        <button class="nav-link" data-view="calendario"><span class="nav-icon">▤</span>Calendario</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="user-avatar">U</span>
+        <span class="sidebar-user"><strong>User</strong><small>Administración</small></span>
+        <button class="logout-button" id="logout" aria-label="Cerrar sesión" title="Cerrar sesión">↗</button>
+      </div>
+    </aside>
+
+    <header class="site-header">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+      <button class="topbar-search" id="search-focus"><span>⌕</span>Buscar paciente por nombre o DNI</button>
+      <div class="header-actions">
+        <span class="topbar-date" id="topbar-date"></span>
+        <button class="notification-button" data-view="alertas" aria-label="Ver alertas de vacunación">♧<span class="notification-dot"></span></button>
+        <span class="topbar-user"><span class="user-avatar">U</span><span><strong>User</strong><small>Administración</small></span></span>
+        <button class="topbar-logout" data-logout>Cerrar sesión</button>
+      </div>
+    </header>
+
+  <main>
+    <section class="view active" id="view-inicio" aria-labelledby="hero-title">
+      <div class="dashboard-intro">
+        <div><span class="section-kicker">PANEL DE CONTROL</span><h1 id="hero-title">Hola, User</h1><p>Este es el resumen de hoy en Veterinaria CAS.</p></div>
+        <div class="dashboard-intro-actions"><span id="today-label" class="today-label"></span><button class="button button-primary" data-open-pet>＋ Registrar paciente</button></div>
+      </div>
+      <section class="content-section overview-section" aria-labelledby="overview-title">
+        <div class="section-heading">
+          <div><span class="section-kicker">RESUMEN OPERATIVO</span><h2 id="overview-title">Actividad de la veterinaria</h2><p>Pacientes y vacunación registrados en el sistema.</p></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card stat-cream"><span class="stat-icon">♧</span><span class="stat-label">Pacientes registrados</span><strong id="stat-pets">0</strong><small>Fichas activas</small></article>
+          <article class="stat-card stat-green"><span class="stat-icon">✓</span><span class="stat-label">Esquema al día</span><strong id="stat-protected">0</strong><small>Vacunas aplicables protegidas</small></article>
+          <article class="stat-card stat-peach"><span class="stat-icon">◷</span><span class="stat-label">Vacunas por atender</span><strong id="stat-due">0</strong><small>Pendientes, vencidas o próximas</small></article>
+          <article class="stat-card stat-lavender"><span class="stat-icon">✚</span><span class="stat-label">Dosis aplicadas</span><strong id="stat-doses">0</strong><small>Dosis en los historiales</small></article>
+        </div>
+      </section>
+
+      <section class="content-section species-section" aria-labelledby="species-title">
+        <div class="section-heading compact-heading">
+          <div><h2 id="species-title">Pacientes por especie</h2><p>Distribución de los pacientes registrados.</p></div>
+          <button class="text-button" data-view="mascotas">Ver pacientes <span>→</span></button>
+        </div>
+        <div class="species-grid" id="species-grid"></div>
+      </section>
+
+      <section class="content-section alerts-section" aria-labelledby="alerts-title">
+        <div class="section-heading compact-heading">
+          <div><h2 id="alerts-title">Alertas de vacunación</h2><p>Seguimiento de vacunas que requieren atención.</p></div>
+          <button class="text-button" data-view="alertas">Ver agenda <span>→</span></button>
+        </div>
+        <div class="alert-cards" id="home-alerts"></div>
+      </section>
+
+      <section class="content-section activity-section" aria-labelledby="activity-title">
+        <div class="section-heading compact-heading">
+          <div><h2 id="activity-title">Últimas dosis registradas</h2><p>Actividad reciente en los historiales de vacunación.</p></div>
+          <button class="text-button" data-view="alertas">Ver vacunación <span>→</span></button>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Fecha</th><th>Mascota</th><th>Vacuna</th><th>Lote</th></tr></thead><tbody id="recent-dose-table"></tbody></table>
+          <p class="empty-state" id="recent-dose-empty" hidden>Aún no hay dosis registradas.</p>
+        </div>
+      </section>
+
+    </section>
+
+    <section class="view content-section data-view" id="view-mascotas" aria-labelledby="pets-title">
+      <div class="page-heading"><div><span class="section-kicker">NUESTRA COMUNIDAD</span><h1 id="pets-title">Mascotas <em>CAS</em></h1><p>Fichas de pacientes y sus familias.</p></div><button class="button button-primary" data-open-pet>＋ Registrar mascota</button></div>
+      <div class="toolbar"><label class="search-box"><span>⌕</span><input id="pet-search" type="search" placeholder="Buscar mascota, dueño o DNI..." aria-label="Buscar por nombre de mascota, dueño o DNI"></label><label class="filter-label">Especie <select id="species-filter"><option value="">Todas</option><option>Perro</option><option>Gato</option><option>Conejo</option><option>Gallo</option></select></label></div>
+      <div class="table-wrap"><table><thead><tr><th>Mascota</th><th>Especie</th><th>Familia</th><th>Vacunación</th><th>Acciones</th></tr></thead><tbody id="pets-table"></tbody></table><p class="empty-state" id="pets-empty" hidden>No encontramos mascotas con esos datos. Prueba otra búsqueda o registra un nuevo paciente.</p></div>
+    </section>
+
+    <section class="view content-section data-view" id="view-alertas" aria-labelledby="all-alerts-title">
+      <div class="page-heading"><div><span class="section-kicker">SEGUIMIENTO PREVENTIVO</span><h1 id="all-alerts-title">Agenda de <em>vacunación</em></h1><p>Vacunas pendientes, vencidas o próximas a vencer en 30 días.</p></div><button class="button button-outline" id="export-report">↓ Descargar reporte</button></div>
+      <div class="alert-summary" id="alert-summary"></div>
+      <div class="table-wrap"><table><thead><tr><th>Estado</th><th>Mascota</th><th>Vacuna</th><th>Familia</th><th>Fecha próxima</th><th></th></tr></thead><tbody id="alerts-table"></tbody></table><p class="empty-state" id="alerts-empty" hidden>¡Todo en orden! No hay vacunas pendientes ni próximas a vencer.</p></div>
+    </section>
+
+    <section class="view content-section data-view" id="view-calendario" aria-labelledby="calendar-title">
+      <div class="page-heading"><div><span class="section-kicker">CONTROL POR ESPECIE</span><h1 id="calendar-title">Panel de <em>vacunación</em></h1><p>Un resumen visual del estado de cada vacuna.</p></div><span class="today-label" id="calendar-date"></span></div>
+      <div class="legend"><span><i class="legend-dot green"></i> Al día</span><span><i class="legend-dot yellow"></i> Por vencer</span><span><i class="legend-dot red"></i> Vencida</span><span><i class="legend-dot gray"></i> Pendiente</span></div>
+      <div class="table-wrap matrix-wrap"><table><thead><tr id="matrix-head"></tr></thead><tbody id="matrix-table"></tbody></table><p class="empty-state" id="matrix-empty" hidden>Registra una mascota para ver aquí el panel de vacunación.</p></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Veterinaria CAS · Chupaca</span>
+    <span>Panel local de administración · <span id="year"></span></span>
+  </footer>
+  </div>
+
+  <dialog class="modal" id="pet-modal" aria-labelledby="pet-modal-title">
+    <form id="pet-form" method="dialog">
+      <div class="modal-heading"><div><span class="section-kicker">NUEVO PACIENTE</span><h2 id="pet-modal-title">Registrar mascota</h2></div><button type="button" class="close-button" data-close-modal aria-label="Cerrar">×</button></div>
+      <div class="form-grid">
+        <label>Nombre de la mascota<input name="name" required maxlength="31" placeholder="Ej. Luna"></label>
+        <label>Especie<select name="species" required><option value="">Selecciona</option><option>Perro</option><option>Gato</option><option>Conejo</option><option>Gallo</option></select></label>
+        <label>Raza<input name="breed" maxlength="31" placeholder="Ej. Mestizo"></label>
+        <label>Edad (meses)<input name="age" type="number" min="0" max="360" value="12" required></label>
+        <label>Peso (kg)<input name="weight" type="number" min="0.05" max="150" step="0.05" placeholder="Ej. 4.5" required></label>
+        <label>Nombre de quien le cuida<input name="owner" required maxlength="47" placeholder="Nombre completo"></label>
+        <label>DNI (8 dígitos)<input name="dni" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required placeholder="12345678"></label>
+        <label>Teléfono (9 dígitos)<input name="phone" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" required placeholder="987654321"></label>
+        <label class="full-field">Dirección<input name="address" maxlength="63" placeholder="Dirección de la familia"></label>
+      </div>
+      <p class="form-message" id="pet-form-message" role="alert"></p>
+      <div class="modal-actions"><button type="button" class="button button-outline" data-close-modal>Cancelar</button><button type="submit" class="button button-primary">Guardar ficha <span>→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="vaccine-modal" aria-labelledby="vaccine-modal-title">
+    <form id="vaccine-form" method="dialog">
+      <div class="modal-heading"><div><span class="section-kicker">HISTORIAL CLÍNICO</span><h2 id="vaccine-modal-title">Registrar vacuna</h2></div><button type="button" class="close-button" data-close-modal aria-label="Cerrar">×</button></div>
+      <label>Mascota<select name="pet" id="vaccine-pet" required></select></label>
+      <label>Vacuna<select name="vaccine" id="vaccine-type" required></select></label>
+      <div class="form-grid vaccine-fields"><label>Fecha de aplicación<input name="date" type="date" required></label><label>Lote<input name="batch" maxlength="19" placeholder="N.º de lote"></label></div>
+      <p class="form-message" id="vaccine-form-message" role="alert"></p>
+      <div class="modal-actions"><button type="button" class="button button-outline" data-close-modal>Cancelar</button><button type="submit" class="button button-primary">Guardar dosis <span>→</span></button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
