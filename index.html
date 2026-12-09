@@ -53,8 +53,8 @@
         <button class="nav-link" data-view="calendario"><span class="nav-icon">▤</span>Calendario</button>
       </nav>
       <div class="sidebar-bottom">
-        <span class="user-avatar">U</span>
-        <span class="sidebar-user"><strong>User</strong><small>Administración</small></span>
+        <span class="user-avatar">C</span>
+        <span class="sidebar-user"><strong>Cristian</strong><small>Propietario</small></span>
         <button class="logout-button" id="logout" aria-label="Cerrar sesión" title="Cerrar sesión">↗</button>
       </div>
     </aside>
@@ -65,7 +65,7 @@
       <div class="header-actions">
         <span class="topbar-date" id="topbar-date"></span>
         <button class="notification-button" data-view="alertas" aria-label="Ver alertas de vacunación">♧<span class="notification-dot"></span></button>
-        <span class="topbar-user"><span class="user-avatar">U</span><span><strong>User</strong><small>Administración</small></span></span>
+        <span class="topbar-user"><span class="user-avatar">C</span><span><strong>Cristian</strong><small>Propietario</small></span></span>
         <button class="topbar-logout" data-logout>Cerrar sesión</button>
       </div>
     </header>
@@ -73,7 +73,7 @@
   <main>
     <section class="view active" id="view-inicio" aria-labelledby="hero-title">
       <div class="dashboard-intro">
-        <div><span class="section-kicker">PANEL DE CONTROL</span><h1 id="hero-title">Hola, User</h1><p>Este es el resumen de hoy en Veterinaria CAS.</p></div>
+        <div><span class="section-kicker">PANEL DE CONTROL</span><h1 id="hero-title">Hola, Cristian</h1><p>Este es el resumen de hoy en Veterinaria CAS.</p></div>
         <div class="dashboard-intro-actions"><span id="today-label" class="today-label"></span><button class="button button-primary" data-open-pet>＋ Registrar paciente</button></div>
       </div>
       <section class="content-section overview-section" aria-labelledby="overview-title">
@@ -130,9 +130,9 @@
     </section>
 
     <section class="view content-section data-view" id="view-calendario" aria-labelledby="calendar-title">
-      <div class="page-heading"><div><span class="section-kicker">CONTROL POR ESPECIE</span><h1 id="calendar-title">Panel de <em>vacunación</em></h1><p>Un resumen visual del estado de cada vacuna.</p></div><span class="today-label" id="calendar-date"></span></div>
+      <div class="page-heading"><div><span class="section-kicker">CONTROL POR ESPECIE</span><h1 id="calendar-title">Panel de <em>vacunación</em></h1><p>Selecciona una especie para ver solo sus pacientes y vacunas.</p></div><div class="calendar-controls"><label for="calendar-species">Especie</label><select id="calendar-species"><option value="Perro">Perro</option><option value="Gato">Gato</option><option value="Conejo">Conejo</option><option value="Gallo">Gallo</option></select><span class="today-label" id="calendar-date"></span></div></div>
       <div class="legend"><span><i class="legend-dot green"></i> Al día</span><span><i class="legend-dot yellow"></i> Por vencer</span><span><i class="legend-dot red"></i> Vencida</span><span><i class="legend-dot gray"></i> Pendiente</span></div>
-      <div class="table-wrap matrix-wrap"><table><thead><tr id="matrix-head"></tr></thead><tbody id="matrix-table"></tbody></table><p class="empty-state" id="matrix-empty" hidden>Registra una mascota para ver aquí el panel de vacunación.</p></div>
+      <div class="table-wrap matrix-wrap"><table><thead><tr id="matrix-head"></tr></thead><tbody id="matrix-table"></tbody></table><p class="empty-state" id="matrix-empty" hidden></p></div>
     </section>
   </main>
 

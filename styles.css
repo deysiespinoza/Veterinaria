@@ -361,3 +361,11 @@ body { background: #f4f6f9; }
   #view-inicio .species-card { padding: 9px; }
   #view-inicio .species-emoji { font-size: 25px; }
 }
+.calendar-controls { display: flex; align-items: center; gap: 10px; }
+.calendar-controls label { color: #77716c; font-size: 10px; font-weight: 600; }
+.calendar-controls select { min-width: 130px; min-height: 39px; padding: 0 30px 0 11px; border: 1px solid #e8e4dc; border-radius: 9px; background: #fffdfa; color: var(--ink); font-size: 11px; }
+.calendar-controls .today-label { margin-left: 8px; white-space: nowrap; }
+@media (max-width: 720px) {
+  .calendar-controls { width: 100%; flex-wrap: wrap; }
+  .calendar-controls .today-label { margin-left: auto; }
+}

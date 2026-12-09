@@ -167,14 +167,17 @@ function renderAlerts() {
   document.querySelector("#alerts-empty").hidden = alerts.length !== 0;
 }
 function renderMatrix() {
-  const vaccines = Object.keys(VACCINES);
+  const species = document.querySelector("#calendar-species").value;
+  const vaccines = SPECIES[species].vaccines;
+  const speciesPets = pets.filter((pet) => pet.species === species);
   document.querySelector("#matrix-head").innerHTML = `<th>Mascota</th>${vaccines.map((vaccine) => `<th>${escapeHtml(VACCINES[vaccine].label)}</th>`).join("")}`;
-  document.querySelector("#matrix-table").innerHTML = pets.map((pet) => `<tr><td><div class="pet-cell">${petAvatar(pet)}<span><strong>${escapeHtml(pet.name)}</strong><small>${escapeHtml(pet.species)}</small></span></div></td>${vaccines.map((vaccine) => {
-    if (!SPECIES[pet.species].vaccines.includes(vaccine)) return `<td><span class="matrix-cell na">—</span></td>`;
+  document.querySelector("#matrix-table").innerHTML = speciesPets.map((pet) => `<tr><td><div class="pet-cell">${petAvatar(pet)}<span><strong>${escapeHtml(pet.name)}</strong><small>${escapeHtml(pet.species)}</small></span></div></td>${vaccines.map((vaccine) => {
     const status = getVaccineState(pet, vaccine);
     return `<td><span class="matrix-cell ${status.state}">${status.doses ? `${status.doses} dosis · ` : ""}${stateLabel(status.state)}</span></td>`;
   }).join("")}</tr>`).join("");
-  document.querySelector("#matrix-empty").hidden = pets.length !== 0;
+  const emptyState = document.querySelector("#matrix-empty");
+  emptyState.textContent = `No hay pacientes registrados de la especie ${species}.`;
+  emptyState.hidden = speciesPets.length !== 0;
 }
 function renderRecentDoses() {
   const recent = pets.flatMap((pet) => pet.doses.map((dose) => ({ pet, ...dose })))
@@ -249,6 +252,7 @@ document.querySelectorAll("[data-open-pet]").forEach((button) => button.addEvent
 document.querySelectorAll("[data-close-modal]").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
 document.querySelector("#pet-search").addEventListener("input", renderPets);
 document.querySelector("#species-filter").addEventListener("change", renderPets);
+document.querySelector("#calendar-species").addEventListener("change", renderMatrix);
 document.querySelector("#vaccine-pet").addEventListener("change", updateVaccineOptions);
 document.querySelector("#export-report").addEventListener("click", downloadReport);
 document.querySelector("#login-form").addEventListener("submit", (event) => {
